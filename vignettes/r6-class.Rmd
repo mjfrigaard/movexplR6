@@ -232,6 +232,20 @@ is the key advantage over a plain `reactive()` that reconnects each time: the
 connection is opened once, data is loaded once, and `$filter()` operates on the
 in-memory `$all_movies` data frame for the lifetime of the session.
 
+The call tree below shows the same lifecycle from the package source. It is
+built with [stackcallr](https://github.com/mjfrigaard/stackcallr)
+(`pak::pak("mjfrigaard/stackcallr")`), which reads R6 classes, so
+`MovieData$new()`, `$disconnect()`, and `$filter()` appear as calls from
+`movies_server()`:
+
+```{r}
+#| label: call-tree-movies_server
+#| eval: !expr requireNamespace("stackcallr", quietly = TRUE)
+#| collapse: false
+#| comment: ""
+stackcallr::call_tree_dir("../R", root = "movies_server")
+```
+
 ## R6 vs. alternative Shiny patterns
 
 | Pattern | State lives in | Lifecycle control | Reusable outside Shiny |
