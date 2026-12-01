@@ -145,9 +145,9 @@ server calls it on every input change.
 ``` r
 
 md <- MovieData$new(db_path)
-#> INFO [2026-11-11 21:37:26] Connecting to database: /home/runner/.cache/R/renv/library/movexplR6-8fe87c7d/linux-ubuntu-resolute/R-4.6/x86_64-pc-linux-gnu/movexplR6/extdata/movies.db
-#> INFO [2026-11-11 21:37:26] Database connection established
-#> INFO [2026-11-11 21:37:27] Loaded 12569 movies into memory
+#> INFO [2026-12-01 19:56:03] Connecting to database: /home/runner/.cache/R/renv/library/movexplR6-8fe87c7d/linux-ubuntu-resolute/R-4.6/x86_64-pc-linux-gnu/movexplR6/extdata/movies.db
+#> INFO [2026-12-01 19:56:03] Database connection established
+#> INFO [2026-12-01 19:56:04] Loaded 12569 movies into memory
 
 # Default call - wide-open filters
 nrow(md$filter())
@@ -206,7 +206,7 @@ private = list(
 DBI::dbIsValid(md$con)   # TRUE before disconnect
 #> [1] TRUE
 md$disconnect()
-#> INFO [2026-11-11 21:37:27] Database connection closed
+#> INFO [2026-12-01 19:56:04] Database connection closed
 DBI::dbIsValid(md$con)   # FALSE after
 #> [1] FALSE
 ```
@@ -240,6 +240,25 @@ This is the key advantage over a plain `reactive()` that reconnects each
 time: the connection is opened once, data is loaded once, and
 `$filter()` operates on the in-memory `$all_movies` data frame for the
 lifetime of the session.
+
+The call tree below shows the same lifecycle from the package source. It
+is built with [stackcallr](https://github.com/mjfrigaard/stackcallr)
+(`pak::pak("mjfrigaard/stackcallr")`), which reads R6 classes, so
+`MovieData$new()`, `$disconnect()`, and `$filter()` appear as calls from
+[`movies_server()`](https://mjfrigaard.github.io/movexplR6/reference/movies_server.md):
+
+``` r
+
+stackcallr::call_tree_dir("../R", root = "movies_server")
+```
+
+    █─movies_server
+    ├─█─MovieData$new
+    │ └─MovieData$load_data
+    ├─MovieData$disconnect
+    ├─mod_filters_server
+    ├─MovieData$filter
+    └─mod_plot_server
 
 ## R6 vs. alternative Shiny patterns
 

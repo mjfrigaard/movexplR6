@@ -7,9 +7,9 @@
 <title>R6 Classes in Shiny App-Packages • movexplR6</title>
 <script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
-<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/IBM_Plex_Sans-0.4.10/font.css" rel="stylesheet">
-<link href="../deps/IBM_Plex_Mono-0.4.10/font.css" rel="stylesheet">
-<link href="../deps/IBM_Plex_Sans_Condensed-0.4.10/font.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/IBM_Plex_Sans-0.5.0/font.css" rel="stylesheet">
+<link href="../deps/IBM_Plex_Mono-0.5.0/font.css" rel="stylesheet">
+<link href="../deps/IBM_Plex_Sans_Condensed-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="R6 Classes in Shiny App-Packages">
@@ -224,9 +224,9 @@ repeated SQL round-trips).</p>
 because the server calls it on every input change.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">md</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/MovieData.html">MovieData</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">db_path</span><span class="op">)</span></span>
-<span><span class="co">#&gt; INFO [2026-11-11 21:37:26] Connecting to database: /home/runner/.cache/R/renv/library/movexplR6-8fe87c7d/linux-ubuntu-resolute/R-4.6/x86_64-pc-linux-gnu/movexplR6/extdata/movies.db</span></span>
-<span><span class="co">#&gt; INFO [2026-11-11 21:37:26] Database connection established</span></span>
-<span><span class="co">#&gt; INFO [2026-11-11 21:37:27] Loaded 12569 movies into memory</span></span>
+<span><span class="co">#&gt; INFO [2026-12-01 19:56:03] Connecting to database: /home/runner/.cache/R/renv/library/movexplR6-8fe87c7d/linux-ubuntu-resolute/R-4.6/x86_64-pc-linux-gnu/movexplR6/extdata/movies.db</span></span>
+<span><span class="co">#&gt; INFO [2026-12-01 19:56:03] Database connection established</span></span>
+<span><span class="co">#&gt; INFO [2026-12-01 19:56:04] Loaded 12569 movies into memory</span></span>
 <span></span>
 <span><span class="co"># Default call - wide-open filters</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">md</span><span class="op">$</span><span class="fu">filter</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
@@ -287,7 +287,7 @@ exception.</li>
 <code class="sourceCode R"><span><span class="fu">DBI</span><span class="fu">::</span><span class="fu"><a href="https://dbi.r-dbi.org/reference/dbIsValid.html" class="external-link">dbIsValid</a></span><span class="op">(</span><span class="va">md</span><span class="op">$</span><span class="va">con</span><span class="op">)</span>   <span class="co"># TRUE before disconnect</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span>
 <span><span class="va">md</span><span class="op">$</span><span class="fu">disconnect</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; INFO [2026-11-11 21:37:27] Database connection closed</span></span>
+<span><span class="co">#&gt; INFO [2026-12-01 19:56:04] Database connection closed</span></span>
 <span><span class="fu">DBI</span><span class="fu">::</span><span class="fu"><a href="https://dbi.r-dbi.org/reference/dbIsValid.html" class="external-link">dbIsValid</a></span><span class="op">(</span><span class="va">md</span><span class="op">$</span><span class="va">con</span><span class="op">)</span>   <span class="co"># FALSE after</span></span>
 <span><span class="co">#&gt; [1] FALSE</span></span></code></pre></div>
 </div>
@@ -320,6 +320,21 @@ execution. This is the key advantage over a plain
 opened once, data is loaded once, and <code>$filter()</code> operates on
 the in-memory <code>$all_movies</code> data frame for the lifetime of
 the session.</p>
+<p>The call tree below shows the same lifecycle from the package source.
+It is built with <a href="https://github.com/mjfrigaard/stackcallr" class="external-link">stackcallr</a>
+(<code>pak::pak("mjfrigaard/stackcallr")</code>), which reads R6
+classes, so <code>MovieData$new()</code>, <code>$disconnect()</code>,
+and <code>$filter()</code> appear as calls from
+<code><a href="../reference/movies_server.html">movies_server()</a></code>:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">stackcallr</span><span class="fu">::</span><span class="fu"><a href="https://mjfrigaard.github.io/stackcallr/reference/call_tree_dir.html" class="external-link">call_tree_dir</a></span><span class="op">(</span><span class="st">"../R"</span>, root <span class="op">=</span> <span class="st">"movies_server"</span><span class="op">)</span></span></code></pre></div>
+<pre><code>█─movies_server
+├─█─MovieData$new
+│ └─MovieData$load_data
+├─MovieData$disconnect
+├─mod_filters_server
+├─MovieData$filter
+└─mod_plot_server</code></pre>
 </div>
 <div class="section level2">
 <h2 id="r6-vs--alternative-shiny-patterns">R6 vs. alternative Shiny patterns<a class="anchor" aria-label="anchor" href="#r6-vs--alternative-shiny-patterns"></a>
