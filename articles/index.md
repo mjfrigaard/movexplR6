@@ -4,6 +4,8 @@
 
 - [App-Package
   Structure](https://mjfrigaard.github.io/movexplR6/articles/app-package-structure.md):
+- [Code
+  complexity](https://mjfrigaard.github.io/movexplR6/articles/complexity.md):
 - [Introduction to
   movexplR6](https://mjfrigaard.github.io/movexplR6/articles/movexplR6.md):
 - [R6 Classes in Shiny
