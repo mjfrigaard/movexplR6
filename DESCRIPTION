@@ -31,3 +31,4 @@ Config/roxygen2/version: 8.1.0
 URL: https://mjfrigaard.github.io/movexplR6/
 Remotes:
     mjfrigaard/stackcallr
+Config/Needs/website: mjfrigaard/glockr, rprojroot
