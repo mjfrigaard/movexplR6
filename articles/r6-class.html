@@ -12,7 +12,9 @@
 <link href="../deps/IBM_Plex_Sans_Condensed-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="R6 Classes in Shiny App-Packages">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><script src="r6-class_files/libs/quarto-html/popper.min.js"></script><script src="r6-class_files/libs/quarto-html/tippy.umd.min.js"></script><link href="r6-class_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="r6-class_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="R6 Classes in Shiny App-Packages">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -37,7 +39,8 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/app-package-structure.html">App-Package Structure</a></li>
-    <li><a class="dropdown-item" href="../articles/complexity.html">Code complexity</a></li>
+    <li><a class="dropdown-item" href="../articles/code-complexity.html">Code complexity</a></li>
+    <li><a class="dropdown-item" href="../articles/code-health.html">Code health</a></li>
     <li><a class="dropdown-item" href="../articles/r6-class.html">R6 Classes in Shiny App-Packages</a></li>
     <li><a class="dropdown-item" href="../articles/shiny-modules.html">Shiny Module Architecture</a></li>
   </ul>
@@ -60,52 +63,40 @@
 
 
   </div>
-</nav><div class="container template-article">
-
-
-
-
+</nav><div class="container template-quarto">
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>R6 Classes in Shiny App-Packages</h1>
-            
-      
 
-      <div class="d-none name"><code>r6-class.Rmd</code></div>
+
+
+
+
+      <div class="d-none name"><code></code></div>
     </div>
 
-    
-    
-<div class="section level2">
-<h2 id="why-r6-in-a-shiny-app">Why R6 in a Shiny app?<a class="anchor" aria-label="anchor" href="#why-r6-in-a-shiny-app"></a>
+
+
+
+
+
+    <section class="level2"><h2 id="why-r6-in-a-shiny-app">Why R6 in a Shiny app?<a class="anchor" aria-label="anchor" href="#why-r6-in-a-shiny-app"></a>
 </h2>
-<p>Shiny’s built-in tools for shared mutable state
-(<code>reactiveValues()</code>, <code>reactive()</code>, closures) work
-well for small apps. As an app grows, state tends to scatter across the
-server function and modules, making it harder to reason about ownership
-and lifecycle.</p>
-<p>An <strong>R6 class</strong> addresses this by bundling related data
-and the operations on that data into a single object with explicit
-public and private boundaries. For <code>movexplR6</code>, the
-<code>MovieData</code> class owns everything related to the
-database:</p>
+<p>Shiny’s built-in tools for shared mutable state (<code>reactiveValues()</code>, <code>reactive()</code>, closures) work well for small apps. As an app grows, state tends to scatter across the server function and modules, making it harder to reason about ownership and lifecycle.</p>
+<p>An <strong>R6 class</strong> addresses this by bundling related data and the operations on that data into a single object with explicit public and private boundaries. For <code>movexplR6</code>, the <code>MovieData</code> class owns everything related to the database:</p>
 <ul>
 <li>The connection (<code>$con</code>)</li>
 <li>The loaded data (<code>$all_movies</code>)</li>
 <li>How data is filtered (<code>$filter()</code>)</li>
 <li>How the connection is closed (<code>$disconnect()</code>)</li>
 </ul>
-<p>The Shiny server just calls methods on the object. It never touches
-the connection or SQL directly.</p>
-</div>
-<div class="section level2">
-<h2 id="r6-class-anatomy">R6 class anatomy<a class="anchor" aria-label="anchor" href="#r6-class-anatomy"></a>
+<p>The Shiny server just calls methods on the object. It never touches the connection or SQL directly.</p>
+</section><section class="level2"><h2 id="r6-class-anatomy">R6 class anatomy<a class="anchor" aria-label="anchor" href="#r6-class-anatomy"></a>
 </h2>
-<p>An R6 class is created with <code><a href="https://r6.r-lib.org/reference/R6Class.html" class="external-link">R6::R6Class()</a></code>. The two most
-important arguments are <code>public</code> and
-<code>private</code>.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<p>An R6 class is created with <code><a href="https://r6.r-lib.org/reference/R6Class.html" class="external-link">R6::R6Class()</a></code>. The two most important arguments are <code>public</code> and <code>private</code>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">MyClass</span> <span class="op">&lt;-</span> <span class="fu">R6</span><span class="fu">::</span><span class="kw"><a href="https://r6.r-lib.org/reference/R6Class.html" class="external-link">R6Class</a></span><span class="op">(</span></span>
 <span>  classname <span class="op">=</span> <span class="st">"MyClass"</span>,</span>
 <span>  public <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
@@ -123,44 +114,35 @@ important arguments are <code>public</code> and
 <span><span class="va">obj</span><span class="op">$</span><span class="fu">show</span><span class="op">(</span><span class="op">)</span>      <span class="co"># works</span></span>
 <span><span class="va">obj</span><span class="op">$</span><span class="va">value</span>       <span class="co"># works</span></span>
 <span><span class="va">obj</span><span class="op">$</span><span class="fu">helper</span><span class="op">(</span><span class="op">)</span>    <span class="co"># error: private</span></span></code></pre></div>
+</div>
 <p>The key rules:</p>
 <ul>
 <li>
-<code>public</code> members are the class’s API (callable and
-readable from outside).</li>
+<code>public</code> members are the class’s API (callable and readable from outside).</li>
 <li>
-<code>private</code> members are implementation details (only
-callable via <code>private$</code> inside other methods).</li>
+<code>private</code> members are implementation details (only callable via <code>private$</code> inside other methods).</li>
 <li>
-<code>self$</code> refers to the current object’s public
-members.</li>
+<code>self$</code> refers to the current object’s public members.</li>
 <li>
-<code>private$</code> refers to the current object’s private
-members.</li>
-</ul>
-</div>
-<div class="section level2">
-<h2 id="the-moviedata-class-in-detail">The <code>MovieData</code> class in detail<a class="anchor" aria-label="anchor" href="#the-moviedata-class-in-detail"></a>
+<code>private$</code> refers to the current object’s private members.</li>
+</ul></section><section class="level2"><h2 id="the-moviedata-class-in-detail">The <code>MovieData</code> class in detail<a class="anchor" aria-label="anchor" href="#the-moviedata-class-in-detail"></a>
 </h2>
-<div class="section level3">
-<h3 id="fields">Fields<a class="anchor" aria-label="anchor" href="#fields"></a>
+<section class="level3"><h3 id="fields">Fields<a class="anchor" aria-label="anchor" href="#fields"></a>
 </h3>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="cell">
+<div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">public</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  con        <span class="op">=</span> <span class="cn">NULL</span>,   <span class="co"># DBI connection - set by initialize()</span></span>
 <span>  all_movies <span class="op">=</span> <span class="cn">NULL</span>    <span class="co"># collected data frame - set by initialize()</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>Both fields start as <code>NULL</code> and are populated during
-<code>$initialize()</code>. Keeping them public lets the server and
-tests inspect them without extra accessor methods.</p>
 </div>
-<div class="section level3">
-<h3 id="initialize">
+<p>Both fields start as <code>NULL</code> and are populated during <code>$initialize()</code>. Keeping them public lets the server and tests inspect them without extra accessor methods.</p>
+</section><section class="level3"><h3 id="initialize">
 <code>initialize()</code><a class="anchor" aria-label="anchor" href="#initialize"></a>
 </h3>
-<p><code>$initialize()</code> is the constructor - called automatically
-by <code>$new()</code>.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<p><code>$initialize()</code> is the constructor - called automatically by <code>$new()</code>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">initialize</span> <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">db_path</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu">logger</span><span class="fu">::</span><span class="fu"><a href="https://daroczig.github.io/logger/reference/log_level.html" class="external-link">log_info</a></span><span class="op">(</span><span class="st">"Connecting to database: {db_path}"</span><span class="op">)</span></span>
 <span>  <span class="kw"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch</a></span><span class="op">(</span></span>
@@ -184,19 +166,14 @@ by <code>$new()</code>.</p>
 <span>    <span class="op">}</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
-<p>Two <code><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch()</a></code> blocks keep failures distinct: a missing
-database file is a different problem from a malformed SQL query. Both
-re-throw the error so the caller (the Shiny server) knows initialization
-failed.</p>
 </div>
-<div class="section level3">
-<h3 id="privateload_data">
+<p>Two <code><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch()</a></code> blocks keep failures distinct: a missing database file is a different problem from a malformed SQL query. Both re-throw the error so the caller (the Shiny server) knows initialization failed.</p>
+</section><section class="level3"><h3 id="privateload_data">
 <code>private$load_data()</code><a class="anchor" aria-label="anchor" href="#privateload_data"></a>
 </h3>
-<p><code>load_data()</code> is private because it is an implementation
-detail of <code>initialize()</code> No caller outside the class should
-call it directly.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<p><code>load_data()</code> is private because it is an implementation detail of <code>initialize()</code> No caller outside the class should call it directly.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">private</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  load_data <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="fu">logger</span><span class="fu">::</span><span class="fu"><a href="https://daroczig.github.io/logger/reference/log_level.html" class="external-link">log_debug</a></span><span class="op">(</span><span class="st">"Joining omdb and tomatoes tables"</span><span class="op">)</span></span>
@@ -212,22 +189,18 @@ call it directly.</p>
 <span>    <span class="va">result</span></span>
 <span>  <span class="op">}</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>Collecting into an in-memory data frame
-(<code><a href="https://dplyr.tidyverse.org/reference/compute.html" class="external-link">dplyr::collect()</a></code>) means all subsequent
-<code>$filter()</code> calls work on a plain data frame (fast, no
-repeated SQL round-trips).</p>
 </div>
-<div class="section level3">
-<h3 id="filter">
+<p>Collecting into an in-memory data frame (<code><a href="https://dplyr.tidyverse.org/reference/compute.html" class="external-link">dplyr::collect()</a></code>) means all subsequent <code>$filter()</code> calls work on a plain data frame (fast, no repeated SQL round-trips).</p>
+</section><section class="level3"><h3 id="filter">
 <code>$filter()</code><a class="anchor" aria-label="anchor" href="#filter"></a>
 </h3>
-<p><code>$filter()</code> is the class’s main workhorse. It is public
-because the server calls it on every input change.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<p><code>$filter()</code> is the class’s main workhorse. It is public because the server calls it on every input change.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">md</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/MovieData.html">MovieData</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">db_path</span><span class="op">)</span></span>
-<span><span class="co">#&gt; INFO [2026-12-10 06:29:11] Connecting to database: /home/runner/.cache/R/renv/library/movexplR6-8fe87c7d/linux-ubuntu-resolute/R-4.6/x86_64-pc-linux-gnu/movexplR6/extdata/movies.db</span></span>
-<span><span class="co">#&gt; INFO [2026-12-10 06:29:11] Database connection established</span></span>
-<span><span class="co">#&gt; INFO [2026-12-10 06:29:12] Loaded 12569 movies into memory</span></span>
+<span><span class="co">#&gt; INFO [2026-12-10 08:04:03] Connecting to database: /home/runner/.cache/R/renv/library/movexplR6-8fe87c7d/linux-ubuntu-resolute/R-4.6/x86_64-pc-linux-gnu/movexplR6/extdata/movies.db</span></span>
+<span><span class="co">#&gt; INFO [2026-12-10 08:04:03] Database connection established</span></span>
+<span><span class="co">#&gt; INFO [2026-12-10 08:04:03] Loaded 12569 movies into memory</span></span>
 <span></span>
 <span><span class="co"># Default call - wide-open filters</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">md</span><span class="op">$</span><span class="fu">filter</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
@@ -236,19 +209,15 @@ because the server calls it on every input change.</p>
 <span><span class="co"># Narrow by multiple criteria</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">md</span><span class="op">$</span><span class="fu">filter</span><span class="op">(</span>genre <span class="op">=</span> <span class="st">"Drama"</span>, year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2000</span>, <span class="fl">2014</span><span class="op">)</span>, oscars <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 108</span></span></code></pre></div>
-<p>The defensive pattern inside <code>$filter()</code> uses
-<code><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch()</a></code> with a re-throw, so a bad filter (e.g., a
-corrupted <code>all_movies</code> data frame) surfaces as an error
-rather than a silent empty result. A <code>log_warn()</code> is also
-emitted when the result is empty, which is useful during
-development.</p>
 </div>
-<div class="section level3">
-<h3 id="disconnect-and-privatefinalize">
-<code>$disconnect()</code> and <code>private$finalize()</code><a class="anchor" aria-label="anchor" href="#disconnect-and-privatefinalize"></a>
+<p>The defensive pattern inside <code>$filter()</code> uses <code><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch()</a></code> with a re-throw, so a bad filter (e.g., a corrupted <code>all_movies</code> data frame) surfaces as an error rather than a silent empty result. A <code>log_warn()</code> is also emitted when the result is empty, which is useful during development.</p>
+</section><section class="level3"><h3 id="disconnect-and-privatefinalize">
+<code>$disconnect()</code> and <code>private$finalize()</code>
+<a class="anchor" aria-label="anchor" href="#disconnect-and-privatefinalize"></a>
 </h3>
 <p>Lifecycle management is split across two methods:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="cell">
+<div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># public - called explicitly by the server or tests</span></span>
 <span><span class="va">disconnect</span> <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">self</span><span class="op">$</span><span class="va">con</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="fu">DBI</span><span class="fu">::</span><span class="fu"><a href="https://dbi.r-dbi.org/reference/dbIsValid.html" class="external-link">dbIsValid</a></span><span class="op">(</span><span class="va">self</span><span class="op">$</span><span class="va">con</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
@@ -268,35 +237,30 @@ development.</p>
 <span><span class="va">private</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  finalize <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="va">self</span><span class="op">$</span><span class="fu">disconnect</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
+</div>
 <p><strong>Why split?</strong></p>
 <ul>
 <li>
-<code>finalize()</code> <strong>must</strong> be private as of R6
-2.4.0; making it public raises a deprecation warning. It is the GC
-safety net.</li>
+<code>finalize()</code> <strong>must</strong> be private as of R6 2.4.0; making it public raises a deprecation warning. It is the GC safety net.</li>
 <li>
-<code>$disconnect()</code> is public so it can be called explicitly
-without relying on garbage collection timing
-(<code>shiny::onStop(function() movie_data$disconnect())</code>)<br>
+<code>$disconnect()</code> is public so it can be called explicitly without relying on garbage collection timing (<code>shiny::onStop(function() movie_data$disconnect())</code>)<br>
 </li>
 <li>
-<code>$disconnect()</code> only warns (never stops) on error: a
-failure to disconnect a closing app should not produce an unhandled
-exception.</li>
+<code>$disconnect()</code> only warns (never stops) on error: a failure to disconnect a closing app should not produce an unhandled exception.</li>
 </ul>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="cell">
+<div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">DBI</span><span class="fu">::</span><span class="fu"><a href="https://dbi.r-dbi.org/reference/dbIsValid.html" class="external-link">dbIsValid</a></span><span class="op">(</span><span class="va">md</span><span class="op">$</span><span class="va">con</span><span class="op">)</span>   <span class="co"># TRUE before disconnect</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span>
 <span><span class="va">md</span><span class="op">$</span><span class="fu">disconnect</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; INFO [2026-12-10 06:29:12] Database connection closed</span></span>
+<span><span class="co">#&gt; INFO [2026-12-10 08:04:03] Database connection closed</span></span>
 <span><span class="fu">DBI</span><span class="fu">::</span><span class="fu"><a href="https://dbi.r-dbi.org/reference/dbIsValid.html" class="external-link">dbIsValid</a></span><span class="op">(</span><span class="va">md</span><span class="op">$</span><span class="va">con</span><span class="op">)</span>   <span class="co"># FALSE after</span></span>
 <span><span class="co">#&gt; [1] FALSE</span></span></code></pre></div>
 </div>
-</div>
-<div class="section level2">
-<h2 id="object-lifecycle-in-the-shiny-server">Object lifecycle in the Shiny server<a class="anchor" aria-label="anchor" href="#object-lifecycle-in-the-shiny-server"></a>
+</section></section><section class="level2"><h2 id="object-lifecycle-in-the-shiny-server">Object lifecycle in the Shiny server<a class="anchor" aria-label="anchor" href="#object-lifecycle-in-the-shiny-server"></a>
 </h2>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="cell">
+<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">movies_server</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span>, <span class="va">output</span>, <span class="va">session</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="co"># 1. Created once when the session starts</span></span>
 <span>  <span class="va">movie_data</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/MovieData.html">MovieData</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span></span>
@@ -315,20 +279,13 @@ exception.</li>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">}</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
-<p>The object is created once per session, not once per reactive
-execution. This is the key advantage over a plain
-<code>reactive()</code> that reconnects each time: the connection is
-opened once, data is loaded once, and <code>$filter()</code> operates on
-the in-memory <code>$all_movies</code> data frame for the lifetime of
-the session.</p>
-<p>The call tree below shows the same lifecycle from the package source.
-It is built with <a href="https://github.com/mjfrigaard/stackcallr" class="external-link">stackcallr</a>
-(<code>pak::pak("mjfrigaard/stackcallr")</code>), which reads R6
-classes, so <code>MovieData$new()</code>, <code>$disconnect()</code>,
-and <code>$filter()</code> appear as calls from
-<code><a href="../reference/movies_server.html">movies_server()</a></code>:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+</div>
+<p>The object is created once per session, not once per reactive execution. This is the key advantage over a plain <code>reactive()</code> that reconnects each time: the connection is opened once, data is loaded once, and <code>$filter()</code> operates on the in-memory <code>$all_movies</code> data frame for the lifetime of the session.</p>
+<p>The call tree below shows the same lifecycle from the package source. It is built with <a href="https://github.com/mjfrigaard/stackcallr" class="external-link">stackcallr</a> (<code>pak::pak("mjfrigaard/stackcallr")</code>), which reads R6 classes, so <code>MovieData$new()</code>, <code>$disconnect()</code>, and <code>$filter()</code> appear as calls from <code><a href="../reference/movies_server.html">movies_server()</a></code>:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">stackcallr</span><span class="fu">::</span><span class="fu"><a href="https://mjfrigaard.github.io/stackcallr/reference/call_tree_dir.html" class="external-link">call_tree_dir</a></span><span class="op">(</span><span class="st">"../R"</span>, root <span class="op">=</span> <span class="st">"movies_server"</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
 <pre><code>█─movies_server
 ├─█─MovieData$new
 │ └─MovieData$load_data
@@ -337,15 +294,15 @@ and <code>$filter()</code> appear as calls from
 ├─MovieData$filter
 └─mod_plot_server</code></pre>
 </div>
-<div class="section level2">
-<h2 id="r6-vs--alternative-shiny-patterns">R6 vs. alternative Shiny patterns<a class="anchor" aria-label="anchor" href="#r6-vs--alternative-shiny-patterns"></a>
+</div>
+</section><section class="level2"><h2 id="r6-vs--alternative-shiny-patterns">R6 vs. alternative Shiny patterns<a class="anchor" aria-label="anchor" href="#r6-vs--alternative-shiny-patterns"></a>
 </h2>
-<table class="table">
+<table class="table caption-top">
 <colgroup>
-<col width="25%">
-<col width="25%">
-<col width="25%">
-<col width="25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
 </colgroup>
 <thead><tr class="header">
 <th>Pattern</th>
@@ -374,15 +331,156 @@ and <code>$filter()</code> appear as calls from
 </tr>
 </tbody>
 </table>
-<p>Because <code>MovieData</code> is a plain R object, you can use it in
-unit tests, scripts, or other packages without starting a Shiny session.
-The <code>test-MovieData.R</code> test file demonstrates this
-directly.</p>
-</div>
-  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+<p>Because <code>MovieData</code> is a plain R object, you can use it in unit tests, scripts, or other packages without starting a Shiny session. The <code>test-MovieData.R</code> test file demonstrates this directly.</p>
+</section><script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'light-border',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config);
+    }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script></main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
 </div>
-
 
 
     <footer><div class="pkgdown-footer-left">

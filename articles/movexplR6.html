@@ -12,7 +12,9 @@
 <link href="../deps/IBM_Plex_Sans_Condensed-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Introduction to movexplR6">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><script src="movexplR6_files/libs/quarto-html/popper.min.js"></script><script src="movexplR6_files/libs/quarto-html/tippy.umd.min.js"></script><link href="movexplR6_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="movexplR6_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Introduction to movexplR6">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -37,7 +39,8 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/app-package-structure.html">App-Package Structure</a></li>
-    <li><a class="dropdown-item" href="../articles/complexity.html">Code complexity</a></li>
+    <li><a class="dropdown-item" href="../articles/code-complexity.html">Code complexity</a></li>
+    <li><a class="dropdown-item" href="../articles/code-health.html">Code health</a></li>
     <li><a class="dropdown-item" href="../articles/r6-class.html">R6 Classes in Shiny App-Packages</a></li>
     <li><a class="dropdown-item" href="../articles/shiny-modules.html">Shiny Module Architecture</a></li>
   </ul>
@@ -60,62 +63,51 @@
 
 
   </div>
-</nav><div class="container template-article">
-
-
-
-
+</nav><div class="container template-quarto">
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Introduction to movexplR6</h1>
-            
-      
 
-      <div class="d-none name"><code>movexplR6.Rmd</code></div>
+
+
+
+
+      <div class="d-none name"><code></code></div>
     </div>
 
-    
-    
-<div class="section level2">
-<h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
+
+
+
+
+
+    <section class="level2"><h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
-<p><code>movexplR6</code> is a Shiny app-package for exploring a movie
-database that combines <a href="https://www.rottentomatoes.com/" class="external-link">Rotten
-Tomatoes</a> and <a href="https://www.imdb.com/" class="external-link">IMDb</a> data. It
-modernizes the classic <a href="https://github.com/rstudio/shiny-examples/tree/main/051-movie-explorer" class="external-link"><code>051-movie-explorer</code></a>
-Shiny example by:</p>
+<p><code>movexplR6</code> is a Shiny app-package for exploring a movie database that combines <a href="https://www.rottentomatoes.com/" class="external-link">Rotten Tomatoes</a> and <a href="https://www.imdb.com/" class="external-link">IMDb</a> data. It modernizes the classic <a href="https://github.com/rstudio/shiny-examples/tree/main/051-movie-explorer" class="external-link"><code>051-movie-explorer</code></a> Shiny example by:</p>
 <ul>
-<li>Replacing <code>ggvis</code> with <code>ggplot2</code> +
-<code>plotly</code> for interactive scatter plots.</li>
-<li>Replacing <code>wellPanel</code> layouts with <code>bslib</code>
-(<code>page_sidebar</code>, <code>card</code>).</li>
-<li>Wrapping all database and filter logic in an <strong>R6
-class</strong> (<code>MovieData</code>).</li>
-</ul>
-</div>
-<div class="section level2">
-<h2 id="the-moviedata-r6-class">The <code>MovieData</code> R6 class<a class="anchor" aria-label="anchor" href="#the-moviedata-r6-class"></a>
+<li>Replacing <code>ggvis</code> with <code>ggplot2</code> + <code>plotly</code> for interactive scatter plots.</li>
+<li>Replacing <code>wellPanel</code> layouts with <code>bslib</code> (<code>page_sidebar</code>, <code>card</code>).</li>
+<li>Wrapping all database and filter logic in an <strong>R6 class</strong> (<code>MovieData</code>).</li>
+</ul></section><section class="level2"><h2 id="the-moviedata-r6-class">The <code>MovieData</code> R6 class<a class="anchor" aria-label="anchor" href="#the-moviedata-r6-class"></a>
 </h2>
-<p><code>MovieData</code> owns the database connection and exposes two
-public methods: <code>$filter()</code> for querying the in-memory data,
-and <code>$finalize()</code> for cleaning up the connection.</p>
-<div class="section level3">
-<h3 id="connecting-and-loading-data">Connecting and loading data<a class="anchor" aria-label="anchor" href="#connecting-and-loading-data"></a>
+<p><code>MovieData</code> owns the database connection and exposes two public methods: <code>$filter()</code> for querying the in-memory data, and <code>$finalize()</code> for cleaning up the connection.</p>
+<section class="level3"><h3 id="connecting-and-loading-data">Connecting and loading data<a class="anchor" aria-label="anchor" href="#connecting-and-loading-data"></a>
 </h3>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">md</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/MovieData.html">MovieData</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">db_path</span><span class="op">)</span></span>
-<span><span class="co">#&gt; INFO [2026-12-10 06:29:07] Connecting to database: /home/runner/.cache/R/renv/library/movexplR6-8fe87c7d/linux-ubuntu-resolute/R-4.6/x86_64-pc-linux-gnu/movexplR6/extdata/movies.db</span></span>
-<span><span class="co">#&gt; INFO [2026-12-10 06:29:07] Database connection established</span></span>
-<span><span class="co">#&gt; INFO [2026-12-10 06:29:08] Loaded 12569 movies into memory</span></span></code></pre></div>
+<span><span class="co">#&gt; INFO [2026-12-10 08:04:01] Connecting to database: /home/runner/.cache/R/renv/library/movexplR6-8fe87c7d/linux-ubuntu-resolute/R-4.6/x86_64-pc-linux-gnu/movexplR6/extdata/movies.db</span></span>
+<span><span class="co">#&gt; INFO [2026-12-10 08:04:01] Database connection established</span></span>
+<span><span class="co">#&gt; INFO [2026-12-10 08:04:01] Loaded 12569 movies into memory</span></span></code></pre></div>
+</div>
 <p>On initialization the class:</p>
-<ol style="list-style-type: decimal">
+<ol type="1">
 <li>Opens a <code>DBI</code> connection to the SQLite file.</li>
 <li>Joins the <code>omdb</code> and <code>tomatoes</code> tables.</li>
-<li>Collects the result into <code>$all_movies</code> (an in-memory data
-frame).</li>
+<li>Collects the result into <code>$all_movies</code> (an in-memory data frame).</li>
 </ol>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="cell">
+<div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">md</span><span class="op">$</span><span class="va">all_movies</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 12569    26</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">md</span><span class="op">$</span><span class="va">all_movies</span><span class="op">)</span></span>
@@ -126,23 +118,25 @@ frame).</li>
 <span><span class="co">#&gt; [21] "userMeter"   "userRating"  "userReviews" "BoxOffice"   "Production" </span></span>
 <span><span class="co">#&gt; [26] "Cast"</span></span></code></pre></div>
 </div>
-<div class="section level3">
-<h3 id="filtering">Filtering<a class="anchor" aria-label="anchor" href="#filtering"></a>
+</section><section class="level3"><h3 id="filtering">Filtering<a class="anchor" aria-label="anchor" href="#filtering"></a>
 </h3>
-<p><code>$filter()</code> accepts the same parameters exposed by the
-Shiny sidebar and returns a filtered data frame with an added
-<code>has_oscar</code> column.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<p><code>$filter()</code> accepts the same parameters exposed by the Shiny sidebar and returns a filtered data frame with an added <code>has_oscar</code> column.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">defaults</span> <span class="op">&lt;-</span> <span class="va">md</span><span class="op">$</span><span class="fu">filter</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">defaults</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 4181</span></span></code></pre></div>
+</div>
 <p><strong>Filter by minimum reviews:</strong></p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="cell">
+<div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">strict</span> <span class="op">&lt;-</span> <span class="va">md</span><span class="op">$</span><span class="fu">filter</span><span class="op">(</span>reviews <span class="op">=</span> <span class="fl">200</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">strict</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 306</span></span></code></pre></div>
+</div>
 <p><strong>Filter by genre:</strong></p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="cell">
+<div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">drama</span> <span class="op">&lt;-</span> <span class="va">md</span><span class="op">$</span><span class="fu">filter</span><span class="op">(</span>genre <span class="op">=</span> <span class="st">"Drama"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">drama</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 2195</span></span>
@@ -153,23 +147,31 @@ Shiny sidebar and returns a filtered data frame with an added
 <span><span class="co">#&gt; 3           Little Fugitive 1953         Drama, Family      0        No</span></span>
 <span><span class="co">#&gt; 4                 Le amiche 1955        Drama, Romance      0        No</span></span>
 <span><span class="co">#&gt; 5                Breathless 1960 Crime, Drama, Romance      0        No</span></span></code></pre></div>
+</div>
 <p><strong>Filter by year range:</strong></p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="cell">
+<div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nineties</span> <span class="op">&lt;-</span> <span class="va">md</span><span class="op">$</span><span class="fu">filter</span><span class="op">(</span>year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1990</span>, <span class="fl">1999</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">nineties</span><span class="op">$</span><span class="va">Year</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 1990 1999</span></span></code></pre></div>
+</div>
 <p><strong>Filter by box-office range (millions):</strong></p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="cell">
+<div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">blockbusters</span> <span class="op">&lt;-</span> <span class="va">md</span><span class="op">$</span><span class="fu">filter</span><span class="op">(</span>boxoffice <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">200</span>, <span class="fl">800</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">blockbusters</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 106</span></span></code></pre></div>
+</div>
 <p><strong>Filter by director (partial, case-insensitive):</strong></p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="cell">
+<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">spielberg</span> <span class="op">&lt;-</span> <span class="va">md</span><span class="op">$</span><span class="fu">filter</span><span class="op">(</span>director <span class="op">=</span> <span class="st">"Spielberg"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">spielberg</span><span class="op">$</span><span class="va">Director</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "Steven Spielberg"</span></span></code></pre></div>
+</div>
 <p><strong>Combining filters:</strong></p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="cell">
+<div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">combined</span> <span class="op">&lt;-</span> <span class="va">md</span><span class="op">$</span><span class="fu">filter</span><span class="op">(</span></span>
 <span>  genre    <span class="op">=</span> <span class="st">"Action"</span>,</span>
 <span>  oscars   <span class="op">=</span> <span class="fl">1</span>,</span>
@@ -181,82 +183,202 @@ Shiny sidebar and returns a filtered data frame with an added
 <span><span class="co">#&gt; 1 The Dark Knight 2008 Christopher Nolan      2</span></span>
 <span><span class="co">#&gt; 2       Inception 2010 Christopher Nolan      4</span></span></code></pre></div>
 </div>
-<div class="section level3">
-<h3 id="the-has_oscar-column">The <code>has_oscar</code> column<a class="anchor" aria-label="anchor" href="#the-has_oscar-column"></a>
+</section><section class="level3"><h3 id="the-has_oscar-column">The <code>has_oscar</code> column<a class="anchor" aria-label="anchor" href="#the-has_oscar-column"></a>
 </h3>
-<p><code>$filter()</code> always appends a <code>has_oscar</code>
-character column (<code>"Yes"</code> / <code>"No"</code>) derived from
-the <code>Oscars</code> count. The scatter plot uses this for color
-encoding.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<p><code>$filter()</code> always appends a <code>has_oscar</code> character column (<code>"Yes"</code> / <code>"No"</code>) derived from the <code>Oscars</code> count. The scatter plot uses this for color encoding.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">defaults</span><span class="op">$</span><span class="va">has_oscar</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   No  Yes </span></span>
 <span><span class="co">#&gt; 4023  158</span></span></code></pre></div>
 </div>
-<div class="section level3">
-<h3 id="disconnecting">Disconnecting<a class="anchor" aria-label="anchor" href="#disconnecting"></a>
+</section><section class="level3"><h3 id="disconnecting">Disconnecting<a class="anchor" aria-label="anchor" href="#disconnecting"></a>
 </h3>
-<p>Call <code>$disconnect()</code> to explicitly close the database
-connection. This is also called automatically via
-<code><a href="https://rdrr.io/pkg/shiny/man/onStop.html" class="external-link">shiny::onStop()</a></code> inside <code><a href="../reference/movies_server.html">movies_server()</a></code>. The
-private <code>finalize()</code> method delegates to
-<code>$disconnect()</code> so the connection is also closed when the
-object is garbage collected.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<p>Call <code>$disconnect()</code> to explicitly close the database connection. This is also called automatically via <code><a href="https://rdrr.io/pkg/shiny/man/onStop.html" class="external-link">shiny::onStop()</a></code> inside <code><a href="../reference/movies_server.html">movies_server()</a></code>. The private <code>finalize()</code> method delegates to <code>$disconnect()</code> so the connection is also closed when the object is garbage collected.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">md</span><span class="op">$</span><span class="fu">disconnect</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; INFO [2026-12-10 06:29:09] Database connection closed</span></span>
+<span><span class="co">#&gt; INFO [2026-12-10 08:04:01] Database connection closed</span></span>
 <span><span class="fu">DBI</span><span class="fu">::</span><span class="fu"><a href="https://dbi.r-dbi.org/reference/dbIsValid.html" class="external-link">dbIsValid</a></span><span class="op">(</span><span class="va">md</span><span class="op">$</span><span class="va">con</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] FALSE</span></span></code></pre></div>
 </div>
-</div>
-<div class="section level2">
-<h2 id="axis-variables">Axis variables<a class="anchor" aria-label="anchor" href="#axis-variables"></a>
+</section></section><section class="level2"><h2 id="axis-variables">Axis variables<a class="anchor" aria-label="anchor" href="#axis-variables"></a>
 </h2>
-<p><code>axis_vars</code> is a named character vector mapping display
-labels to column names. Both <code><a href="../reference/mod_filters_ui.html">mod_filters_ui()</a></code> and
-<code><a href="../reference/mod_plot_server.html">mod_plot_server()</a></code> use it to populate the axis selector
-inputs.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<p><code>axis_vars</code> is a named character vector mapping display labels to column names. Both <code><a href="../reference/mod_filters_ui.html">mod_filters_ui()</a></code> and <code><a href="../reference/mod_plot_server.html">mod_plot_server()</a></code> use it to populate the axis selector inputs.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">axis_vars</span></span>
 <span><span class="co">#&gt;          Tomato Meter        Numeric Rating     Number of reviews </span></span>
 <span><span class="co">#&gt;               "Meter"              "Rating"             "Reviews" </span></span>
 <span><span class="co">#&gt; Dollars at box office                  Year      Length (minutes) </span></span>
 <span><span class="co">#&gt;           "BoxOffice"                "Year"             "Runtime"</span></span></code></pre></div>
 </div>
-<div class="section level2">
-<h2 id="shiny-modules">Shiny modules<a class="anchor" aria-label="anchor" href="#shiny-modules"></a>
+</section><section class="level2"><h2 id="shiny-modules">Shiny modules<a class="anchor" aria-label="anchor" href="#shiny-modules"></a>
 </h2>
-<div class="section level3">
-<h3 id="mod_filters">
+<section class="level3"><h3 id="mod_filters">
 <code>mod_filters</code><a class="anchor" aria-label="anchor" href="#mod_filters"></a>
 </h3>
-<p><code>mod_filters_ui(id)</code> renders two <code><a href="https://rstudio.github.io/bslib/reference/card.html" class="external-link">bslib::card</a></code>
-elements inside the sidebar: one for filter controls and one for axis
-selectors. <code>mod_filters_server(id)</code> returns a reactive list
-of the current selections.</p>
-</div>
-<div class="section level3">
-<h3 id="mod_plot">
+<p><code>mod_filters_ui(id)</code> renders two <code><a href="https://rstudio.github.io/bslib/reference/card.html" class="external-link">bslib::card</a></code> elements inside the sidebar: one for filter controls and one for axis selectors. <code>mod_filters_server(id)</code> returns a reactive list of the current selections.</p>
+</section><section class="level3"><h3 id="mod_plot">
 <code>mod_plot</code><a class="anchor" aria-label="anchor" href="#mod_plot"></a>
 </h3>
-<p><code>mod_plot_ui(id)</code> renders a <code><a href="https://rstudio.github.io/bslib/reference/card.html" class="external-link">bslib::card</a></code>
-containing a <code>plotly</code> scatter plot and a movie count line.
-<code>mod_plot_server(id, movies, filters)</code> accepts the filtered
-data reactive and the filter selections reactive, and renders the plot.
-Hover tooltips show the movie title, year, and box-office gross.</p>
-</div>
-</div>
-<div class="section level2">
-<h2 id="running-the-app">Running the app<a class="anchor" aria-label="anchor" href="#running-the-app"></a>
+<p><code>mod_plot_ui(id)</code> renders a <code><a href="https://rstudio.github.io/bslib/reference/card.html" class="external-link">bslib::card</a></code> containing a <code>plotly</code> scatter plot and a movie count line. <code>mod_plot_server(id, movies, filters)</code> accepts the filtered data reactive and the filter selections reactive, and renders the plot. Hover tooltips show the movie title, year, and box-office gross.</p>
+</section></section><section class="level2"><h2 id="running-the-app">Running the app<a class="anchor" aria-label="anchor" href="#running-the-app"></a>
 </h2>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="cell">
+<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">movexplR6</span><span class="fu">::</span><span class="fu"><a href="../reference/launch_app.html">launch_app</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>
-  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+</section><script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'light-border',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config);
+    }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script></main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
 </div>
-
 
 
     <footer><div class="pkgdown-footer-left">

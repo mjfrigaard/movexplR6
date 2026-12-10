@@ -1,7 +1,8 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>https://mjfrigaard.github.io/movexplR6/404.html</loc></url>
 <url><loc>https://mjfrigaard.github.io/movexplR6/articles/app-package-structure.html</loc></url>
-<url><loc>https://mjfrigaard.github.io/movexplR6/articles/complexity.html</loc></url>
+<url><loc>https://mjfrigaard.github.io/movexplR6/articles/code-complexity.html</loc></url>
+<url><loc>https://mjfrigaard.github.io/movexplR6/articles/code-health.html</loc></url>
 <url><loc>https://mjfrigaard.github.io/movexplR6/articles/index.html</loc></url>
 <url><loc>https://mjfrigaard.github.io/movexplR6/articles/movexplR6.html</loc></url>
 <url><loc>https://mjfrigaard.github.io/movexplR6/articles/r6-class.html</loc></url>

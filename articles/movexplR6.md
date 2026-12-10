@@ -25,9 +25,9 @@ cleaning up the connection.
 ``` r
 
 md <- MovieData$new(db_path)
-#> INFO [2026-12-10 06:29:07] Connecting to database: /home/runner/.cache/R/renv/library/movexplR6-8fe87c7d/linux-ubuntu-resolute/R-4.6/x86_64-pc-linux-gnu/movexplR6/extdata/movies.db
-#> INFO [2026-12-10 06:29:07] Database connection established
-#> INFO [2026-12-10 06:29:08] Loaded 12569 movies into memory
+#> INFO [2026-12-10 08:04:01] Connecting to database: /home/runner/.cache/R/renv/library/movexplR6-8fe87c7d/linux-ubuntu-resolute/R-4.6/x86_64-pc-linux-gnu/movexplR6/extdata/movies.db
+#> INFO [2026-12-10 08:04:01] Database connection established
+#> INFO [2026-12-10 08:04:01] Loaded 12569 movies into memory
 ```
 
 On initialization the class:
@@ -155,7 +155,7 @@ connection is also closed when the object is garbage collected.
 ``` r
 
 md$disconnect()
-#> INFO [2026-12-10 06:29:09] Database connection closed
+#> INFO [2026-12-10 08:04:01] Database connection closed
 DBI::dbIsValid(md$con)
 #> [1] FALSE
 ```
