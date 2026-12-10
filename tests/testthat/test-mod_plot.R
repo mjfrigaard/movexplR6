@@ -12,7 +12,7 @@ test_that("mod_plot_ui() output contains namespaced output IDs", {
 test_that("mod_plot_server() renders n_movies text output", {
   skip_if(db_path == "", "movies.db not found")
   md <- MovieData$new(db_path)
-  on.exit(md$finalize())
+  on.exit(md$disconnect())
 
   movies_r  <- shiny::reactive(md$filter())
   filters_r <- shiny::reactive(list(xvar = "Meter", yvar = "Reviews"))
@@ -29,7 +29,7 @@ test_that("mod_plot_server() renders n_movies text output", {
 test_that("mod_plot_server() n_movies count matches the movies reactive row count", {
   skip_if(db_path == "", "movies.db not found")
   md <- MovieData$new(db_path)
-  on.exit(md$finalize())
+  on.exit(md$disconnect())
 
   filtered  <- md$filter(genre = "Drama")
   movies_r  <- shiny::reactive(filtered)

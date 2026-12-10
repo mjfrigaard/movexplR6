@@ -1,13 +1,14 @@
 ---
 title: "Shiny Module Architecture"
-output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{Shiny Module Architecture}
-  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEngine{quarto::html}
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r setup, include = FALSE}
+```{r}
+#| label: setup
+#| include: false
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment  = "#>"
@@ -37,7 +38,9 @@ a **server function** that contains reactive logic. `movexplR6` has two modules:
 The `shiny::NS(id)` call inside each UI function returns a namespacing
 function. Every input and output ID is wrapped with it:
 
-```{r ns-demo, eval = FALSE}
+```{r}
+#| label: ns-demo
+#| eval: false
 mod_filters_ui <- function(id) {
   ns <- shiny::NS(id)          # ns("reviews") becomes "filters-reviews"
   shiny::sliderInput(ns("reviews"), ...)
@@ -63,7 +66,9 @@ passes both `movies` and `filters` down to `mod_plot_server()`.
 `mod_filters_ui(id)` renders two `bslib::card` elements. one for filter
 controls, and one for axis variable selectors.
 
-```{r filters-ui, eval = FALSE}
+```{r}
+#| label: filters-ui
+#| eval: false
 mod_filters_ui <- function(id) {
   ns <- shiny::NS(id)
   shiny::tagList(
@@ -90,7 +95,9 @@ mod_filters_ui <- function(id) {
 `mod_filters_server(id)` **returns** a reactive list. This is the module's
 output (the value it hands back to whoever called it).
 
-```{r filters-server, eval = FALSE}
+```{r}
+#| label: filters-server
+#| eval: false
 mod_filters_server <- function(id) {
   shiny::moduleServer(id, function(input, output, session) {
     shiny::reactive({
@@ -119,7 +126,9 @@ calls it as `filters()`, and gets all current values at once.
 `shiny::testServer()` lets you set inputs and inspect the returned reactive
 without running a browser:
 
-```{r filters-test, eval = FALSE}
+```{r}
+#| label: filters-test
+#| eval: false
 shiny::testServer(mod_filters_server, {
   session$setInputs(
     reviews = 120, oscars = 1,
@@ -143,7 +152,9 @@ reactive list.
 `mod_plot_ui(id)` renders a single `bslib::card` containing a `plotly` output
 and a text output for the movie count.
 
-```{r plot-ui, eval = FALSE}
+```{r}
+#| label: plot-ui
+#| eval: false
 mod_plot_ui <- function(id) {
   ns <- shiny::NS(id)
   bslib::card(
@@ -160,7 +171,9 @@ mod_plot_ui <- function(id) {
 filtered data frame and the filter selections (passed in from the parent
 server).
 
-```{r plot-server, eval = FALSE}
+```{r}
+#| label: plot-server
+#| eval: false
 mod_plot_server <- function(id, movies, filters) {
   shiny::moduleServer(id, function(input, output, session) {
     output$scatter <- plotly::renderPlotly({
@@ -205,7 +218,9 @@ not as their values. The module server calls them (`movies()`, `filters()`)
 inside render functions, which means Shiny knows to re-run the render whenever
 either reactive invalidates.
 
-```{r reactive-args, eval = FALSE}
+```{r}
+#| label: reactive-args
+#| eval: false
 # In movies_server():
 filters    <- mod_filters_server("filters")   # reactive list
 movies     <- shiny::reactive({
@@ -223,7 +238,9 @@ subscribe to invalidation events correctly.
 
 ### Testing `mod_plot_server`
 
-```{r plot-test, eval = FALSE}
+```{r}
+#| label: plot-test
+#| eval: false
 md <- MovieData$new(db_path)
 on.exit(md$disconnect())
 
@@ -242,7 +259,9 @@ shiny::testServer(
 
 ## How the modules connect in `movies_server()`
 
-```{r wiring, eval = FALSE}
+```{r}
+#| label: wiring
+#| eval: false
 movies_server <- function(input, output, session) {
   movie_data <- MovieData$new(
     system.file("extdata/movies.db", package = "movexplR6")

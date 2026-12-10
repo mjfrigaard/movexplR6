@@ -1,13 +1,14 @@
 ---
 title: "Introduction to movexplR6"
-output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{Introduction to movexplR6}
-  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEngine{quarto::html}
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r setup, include = FALSE}
+```{r}
+#| label: setup
+#| include: false
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment  = "#>"
@@ -36,7 +37,8 @@ cleaning up the connection.
 
 ### Connecting and loading data
 
-```{r init}
+```{r}
+#| label: init
 md <- MovieData$new(db_path)
 ```
 
@@ -46,7 +48,8 @@ On initialization the class:
 2. Joins the `omdb` and `tomatoes` tables.
 3. Collects the result into `$all_movies` (an in-memory data frame).
 
-```{r all-movies-dims}
+```{r}
+#| label: all-movies-dims
 dim(md$all_movies)
 names(md$all_movies)
 ```
@@ -56,21 +59,24 @@ names(md$all_movies)
 `$filter()` accepts the same parameters exposed by the Shiny sidebar and
 returns a filtered data frame with an added `has_oscar` column.
 
-```{r filter-defaults}
+```{r}
+#| label: filter-defaults
 defaults <- md$filter()
 nrow(defaults)
 ```
 
 **Filter by minimum reviews:**
 
-```{r filter-reviews}
+```{r}
+#| label: filter-reviews
 strict <- md$filter(reviews = 200)
 nrow(strict)
 ```
 
 **Filter by genre:**
 
-```{r filter-genre}
+```{r}
+#| label: filter-genre
 drama <- md$filter(genre = "Drama")
 nrow(drama)
 head(drama[, c("Title", "Year", "Genre", "Oscars", "has_oscar")], 5)
@@ -78,28 +84,32 @@ head(drama[, c("Title", "Year", "Genre", "Oscars", "has_oscar")], 5)
 
 **Filter by year range:**
 
-```{r filter-year}
+```{r}
+#| label: filter-year
 nineties <- md$filter(year = c(1990, 1999))
 range(nineties$Year)
 ```
 
 **Filter by box-office range (millions):**
 
-```{r filter-boxoffice}
+```{r}
+#| label: filter-boxoffice
 blockbusters <- md$filter(boxoffice = c(200, 800))
 nrow(blockbusters)
 ```
 
 **Filter by director (partial, case-insensitive):**
 
-```{r filter-director}
+```{r}
+#| label: filter-director
 spielberg <- md$filter(director = "Spielberg")
 unique(spielberg$Director)
 ```
 
 **Combining filters:**
 
-```{r filter-combined}
+```{r}
+#| label: filter-combined
 combined <- md$filter(
   genre    = "Action",
   oscars   = 1,
@@ -114,7 +124,8 @@ combined[, c("Title", "Year", "Director", "Oscars")]
 `$filter()` always appends a `has_oscar` character column (`"Yes"` / `"No"`)
 derived from the `Oscars` count. The scatter plot uses this for color encoding.
 
-```{r has-oscar}
+```{r}
+#| label: has-oscar
 table(defaults$has_oscar)
 ```
 
@@ -125,7 +136,8 @@ called automatically via `shiny::onStop()` inside `movies_server()`. The private
 `finalize()` method delegates to `$disconnect()` so the connection is also
 closed when the object is garbage collected.
 
-```{r disconnect}
+```{r}
+#| label: disconnect
 md$disconnect()
 DBI::dbIsValid(md$con)
 ```
@@ -136,7 +148,8 @@ DBI::dbIsValid(md$con)
 Both `mod_filters_ui()` and `mod_plot_server()` use it to populate the axis
 selector inputs.
 
-```{r axis-vars}
+```{r}
+#| label: axis-vars
 axis_vars
 ```
 
@@ -157,6 +170,8 @@ Hover tooltips show the movie title, year, and box-office gross.
 
 ## Running the app
 
-```{r launch, eval = FALSE}
+```{r}
+#| label: launch
+#| eval: false
 movexplR6::launch_app()
 ```

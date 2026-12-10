@@ -1,13 +1,14 @@
 ---
 title: "R6 Classes in Shiny App-Packages"
-output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{R6 Classes in Shiny App-Packages}
-  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEngine{quarto::html}
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r setup, include = FALSE}
+```{r}
+#| label: setup
+#| include: false
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment  = "#>"
@@ -40,7 +41,9 @@ connection or SQL directly.
 An R6 class is created with `R6::R6Class()`. The two most important arguments
 are `public` and `private`.
 
-```{r r6-anatomy, eval = FALSE}
+```{r}
+#| label: r6-anatomy
+#| eval: false
 MyClass <- R6::R6Class(
   classname = "MyClass",
   public = list(
@@ -72,7 +75,9 @@ The key rules:
 
 ### Fields
 
-```{r fields, eval = FALSE}
+```{r}
+#| label: fields
+#| eval: false
 public = list(
   con        = NULL,   # DBI connection - set by initialize()
   all_movies = NULL    # collected data frame - set by initialize()
@@ -86,7 +91,9 @@ them public lets the server and tests inspect them without extra accessor method
 
 `$initialize()` is the constructor - called automatically by `$new()`.
 
-```{r initialize, eval = FALSE}
+```{r}
+#| label: initialize
+#| eval: false
 initialize = function(db_path) {
   logger::log_info("Connecting to database: {db_path}")
   tryCatch(
@@ -121,7 +128,9 @@ caller (the Shiny server) knows initialization failed.
 `load_data()` is private because it is an implementation detail of
 `initialize()` No caller outside the class should call it directly.
 
-```{r load-data, eval = FALSE}
+```{r}
+#| label: load-data
+#| eval: false
 private = list(
   load_data = function() {
     logger::log_debug("Joining omdb and tomatoes tables")
@@ -148,7 +157,8 @@ SQL round-trips).
 `$filter()` is the class's main workhorse. It is public because the server
 calls it on every input change.
 
-```{r filter-demo}
+```{r}
+#| label: filter-demo
 md <- MovieData$new(db_path)
 
 # Default call - wide-open filters
@@ -167,7 +177,9 @@ the result is empty, which is useful during development.
 
 Lifecycle management is split across two methods:
 
-```{r disconnect-design, eval = FALSE}
+```{r}
+#| label: disconnect-design
+#| eval: false
 # public - called explicitly by the server or tests
 disconnect = function() {
   if (!is.null(self$con) && DBI::dbIsValid(self$con)) {
@@ -198,7 +210,8 @@ private = list(
 - `$disconnect()` only warns (never stops) on error: a failure to disconnect
   a closing app should not produce an unhandled exception.
 
-```{r disconnect-demo}
+```{r}
+#| label: disconnect-demo
 DBI::dbIsValid(md$con)   # TRUE before disconnect
 md$disconnect()
 DBI::dbIsValid(md$con)   # FALSE after
@@ -206,7 +219,9 @@ DBI::dbIsValid(md$con)   # FALSE after
 
 ## Object lifecycle in the Shiny server
 
-```{r lifecycle, eval = FALSE}
+```{r}
+#| label: lifecycle
+#| eval: false
 movies_server <- function(input, output, session) {
   # 1. Created once when the session starts
   movie_data <- MovieData$new(
