@@ -24,11 +24,15 @@ Suggests:
     testthat (>= 3.0.0),
     knitr,
     rmarkdown,
-    stackcallr
+    stackcallr,
+    covr,
+    quarto,
+    glockr
 Config/testthat/edition: 3
-VignetteBuilder: knitr
+VignetteBuilder: knitr, quarto
 Config/roxygen2/version: 8.1.0
 URL: https://mjfrigaard.github.io/movexplR6/
-Remotes:
-    mjfrigaard/stackcallr
+Remotes: 
+    mjfrigaard/stackcallr,
+    mjfrigaard/glockr
 Config/Needs/website: mjfrigaard/glockr, rprojroot
