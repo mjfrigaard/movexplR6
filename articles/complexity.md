@@ -53,9 +53,9 @@ file near the top is dense; a long one is a candidate to split.
 Any function or R6 class whose name never appears in a file under
 `tests/` is listed below.
 
+- `launch_app`
 - `movies_server`
 - `movies_ui`
-- `launch_app`
 
 This list comes from a name match, not line coverage. A function called
 only through another function is listed, and so is a Shiny module tested
